@@ -1,7 +1,7 @@
 # ytplay
 A YouTube-style video player for the web.
 
-https://laneoan.github.io/ytplay/
+https://laneona.github.io/ytplay/
 ## Features
 -Play any YouTube video by URL or video ID  
 -Popular videos by category  
