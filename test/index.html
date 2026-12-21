@@ -48,7 +48,7 @@
       --lg-edge-dim:rgba(255,255,255,.32);
       --lg-sheen:rgba(255,255,255,.36);
       --lg-sheen-soft:rgba(255,255,255,.08);
-      --lg-lens-bg:linear-gradient(180deg,rgba(255,255,255,.72),rgba(0,0,0,.06));
+      --lg-lens-bg:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.8));
       --lg-lens-shadow:inset 0 1px 1px rgba(255,255,255,.96),inset 0 -1px 2px rgba(0,0,0,.1),0 4px 14px rgba(0,0,0,.13);
     }
     html.dark{
@@ -82,6 +82,10 @@
     /* ===== 2. 기본 ===== */
     *{box-sizing:border-box}
     html,body{margin:0;min-height:100%;color:var(--text);background:#fff}
+    /* Safari 전용 회색 제거: 누를 때 뜨는 회색 반투명 사각형, 버튼·입력창 기본 회색 바탕과 그라데이션 */
+    *{-webkit-tap-highlight-color:transparent}
+    button,input:not([type=checkbox]):not([type=radio]):not([type=range]){-webkit-appearance:none;appearance:none}
+    button{background-color:transparent}
     html.dark,html.dark body{background:#0f0f0f}
     body{font-size:14px}
     button,input{font:inherit}
@@ -177,10 +181,10 @@
     .action-btn svg{width:18px;height:18px}
     .icon-btn,.url-btn,.text-btn,.refresh-btn,.action-btn,.secondary-btn,.close-btn{transition:background .15s ease,color .15s ease}
     /* 카테고리·정렬 칩 줄: 헤더 아래에 붙는 반투명 줄 */
-    .category-row{position:sticky;top:var(--header);z-index:12;margin:0 -30px 14px}
+    .category-row{position:sticky;top:var(--header);z-index:12;margin:0 -30px 24px}
     /* 유리 바탕은 형제 레이어로 분리한다: 칩이 자기 블러로 뒤 화면을 비추려면 조상에 backdrop-filter가 없어야 한다 */
     .category-row::before{content:"";position:absolute;inset:0;background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-bottom:1px solid rgba(255,255,255,calc(.18 + var(--lg-mag) * .36))}
-    .chip-indicator{display:block;position:absolute;top:12px;left:0;height:32px;z-index:0;border-radius:10px;background:#0f0f0f;pointer-events:none;box-sizing:border-box;will-change:transform,width;transition:transform .38s cubic-bezier(.32,1.28,.44,1),width .32s cubic-bezier(.32,1.18,.44,1)}
+    .chip-indicator{display:block;position:absolute;top:0;left:0;height:32px;z-index:0;border-radius:10px;background:#0f0f0f;pointer-events:none;box-sizing:border-box;will-change:transform,width;transition:transform .38s cubic-bezier(.32,1.28,.44,1),width .32s cubic-bezier(.32,1.18,.44,1)}
     html.dark .chip-indicator{background:#f1f1f1}
     .category-scroll .category-chip{position:relative;z-index:1}
     .category-chip[hidden]{display:none}
@@ -190,7 +194,7 @@
     .category-scroll.dragging .category-chip{color:var(--text)}
     .category-scroll.dragging .category-chip.drag-hover{color:#fff}
     html.dark .category-scroll.dragging .category-chip.drag-hover{color:#0f0f0f}
-    .category-scroll{position:relative;display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:12px 30px;scrollbar-width:thin}
+    .category-scroll{position:relative;display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:0 30px 8px;scrollbar-width:thin}
     .category-chip{flex:none;height:32px;padding:0 12px;border:0;border-radius:10px;background:var(--soft);color:var(--text);font-size:14px;font-weight:500;white-space:nowrap}
     .category-chip:hover{background:var(--soft-hover)}
     .category-chip.active{background:#0f0f0f;color:#fff}
@@ -235,12 +239,12 @@
     .watch-main{min-width:0;max-width:1100px}
     @media(min-width:1000px){.watch-layout{grid-template-columns:minmax(0,1fr) 380px}.watch-main{max-width:none}}
     /* 영상 왼쪽·오른쪽 두 번 터치 영역. 위쪽 제목줄, 아래쪽 진행 막대, 가운데는 비워서 유튜브 컨트롤을 그대로 쓴다 */
-    .seek-zone{position:absolute;z-index:3;top:16%;bottom:22%;width:32%;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+    .seek-zone{position:absolute;z-index:3;top:18%;bottom:44%;width:30%;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
     .seek-back{left:0}
     .seek-fwd{right:0}
     .seek-flash{opacity:0;padding:9px 16px;border-radius:999px;background:rgba(0,0,0,.58);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .15s ease}
     .seek-flash.show{opacity:1}
-    .page.mini .seek-zone{top:28%;bottom:14%}
+    .page.mini .seek-zone{top:18%;bottom:48%;width:28%}
     .page.mini .seek-flash{font-size:12px;padding:6px 10px}
     .up-next{min-width:0}
     .up-next-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
@@ -530,6 +534,25 @@
       *,*:before,*:after{animation:none!important;transition:none!important}
       .bottom-nav,.bn-indicator{transform:none!important}
     }
+  
+    /* 컴퓨터·태블릿 폭: 헤더, 칩 줄, 왼쪽 바를 경계 없는 한 덩어리 흰색으로 */
+    @media(min-width:651px){
+      /* 왼쪽 바가 맨 위부터 끝까지 차지하고, 목록은 헤더 높이만큼 내려서 시작 */
+      .sidebar{top:0;padding-top:calc(var(--header) + 8px)}
+      /* 헤더와 칩 줄은 블러·테두리·반사광 없이 같은 흰색 */
+      html .topbar,html.lg-ready .topbar{border-bottom:0}
+      html .topbar>.lg-backdrop,html.lg-refract .topbar>.lg-backdrop{background:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+      .topbar>.lg-backdrop::before,.topbar>.lg-backdrop::after{display:none}
+      .category-row::before{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
+      html.dark .topbar>.lg-backdrop,html.dark.lg-refract .topbar>.lg-backdrop{background:none}
+      html.dark .category-row::before{background:none;border-bottom:0}
+      /* 로고가 왼쪽 바 경계에 걸려 잘려 보이지 않게 살짝 오른쪽으로 */
+      .brand{margin-left:10px}
+      /* 헤더와 칩 줄을 함께 덮는 유리 한 장. 왼쪽 바(z-index 10)가 위에 있어서 왼쪽 바 자리는 흰색 그대로 */
+      .top-glass{position:fixed;top:0;left:0;right:0;height:var(--header);z-index:9;pointer-events:none;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);transition:height .18s ease}
+      html.dark .top-glass{background:rgba(15,15,15,.7)}
+    }
+    @media(max-width:650px){.top-glass{display:none}}
   </style>
 </head>
 <body>
@@ -690,6 +713,7 @@
   <div class="backdrop" id="settingsModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle"><div class="modal-head"><h2 id="settingsModalTitle">YouTube Data API 설정</h2><button class="close-btn close-modal" type="button" aria-label="닫기">×</button></div><p class="api-settings-copy">API 키를 입력하면 홈에서 한국 지역 인기 동영상을 불러오고, 검색과 채널 영상 보기, 시청 기록 기반 추천, 쇼츠, 구독 채널의 새 동영상을 사용할 수 있습니다. 키는 이 브라우저의 저장 공간에만 보관됩니다.<br><br>API 키가 영상 재생 제한을 해제하지는 않습니다. 공개 웹사이트에 배포한다면 Google Cloud Console에서 YouTube Data API만 허용하고 웹사이트 주소 제한을 설정해 주세요.</p><form id="apiKeyForm"><input class="api-key-field" id="apiKeyInput" type="text" placeholder="YouTube Data API 키" autocomplete="off" spellcheck="false"><div class="form-error" id="apiKeyError" aria-live="polite"></div><div class="settings-actions"><button class="secondary-btn" id="removeApiKey" type="button">키 삭제</button><button class="primary-btn" type="submit">저장</button></div></form></section></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="more-menu" id="moreMenu" role="menu" hidden></div>
+  <div class="top-glass" id="topGlass" aria-hidden="true"></div>
 
   <script>
   (()=>{
@@ -1034,8 +1058,14 @@
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitChips);
     window.addEventListener('scroll',closeMoreMenu,{passive:true});
     window.addEventListener('resize',closeMoreMenu);
+    /* 위쪽 유리 한 장의 높이 = 헤더 + 지금 보이는 칩 줄(있을 때) */
+    (function(){const g=$('#topGlass');if(!g)return;let raf=0;
+      function sync(){raf=0;const row=[...document.querySelectorAll('.category-row')].find(r=>r.offsetParent!==null&&r.offsetHeight>0);const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header'))||56;g.style.height=(hh+(row?row.offsetHeight:0))+'px'}
+      const queue=()=>{if(!raf)raf=requestAnimationFrame(sync)};
+      new MutationObserver(queue).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});
+      window.addEventListener('resize',queue);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(queue);sync()})();
     /* 확인용: 새 파일이 열렸는지 알 수 있게 3초간 빌드 표시를 띄운다. 확인되면 지울 것 */
-    setTimeout(()=>{try{toast('빌드 3 · 회색 바탕 전부 흰색')}catch{}},700);
+    setTimeout(()=>{try{toast('빌드 8 · 유리 한 장으로 합침')}catch{}},700);
     $('#channelOrderRow').addEventListener('click',event=>{const button=event.target.closest('[data-order]');if(!button||!state.channelId)return;state.channelOrder=button.dataset.order;loadChannel(state.channelId)});
     $$('.close-modal').forEach(button=>button.addEventListener('click',closeModals));
     $$('.backdrop').forEach(backdrop=>backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeModals()}));
