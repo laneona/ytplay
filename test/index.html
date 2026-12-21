@@ -94,7 +94,7 @@
     .mi-fill{display:none}
     .active>.mi-fill{display:block}
     .active>.mi-out{display:none}
-    .backdrop[hidden],.player-message[hidden],.nav-group[hidden],.sub-btn[hidden],.shorts-state[hidden]{display:none}
+    .backdrop[hidden],.player-message[hidden],.nav-group[hidden],.sub-btn[hidden],.shorts-state[hidden],.video-grid[hidden],.more-menu[hidden]{display:none}
 
     /* ===== 3. 상단바 ===== */
     .topbar{position:fixed;z-index:20;inset:0 0 auto;height:var(--header);display:flex;align-items:center;gap:24px;padding:0 22px 0 16px;background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-bottom:1px solid var(--g-border);box-shadow:var(--g-hl),0 6px 24px rgba(0,0,0,.08)}
@@ -175,10 +175,28 @@
     .action-btn svg{width:18px;height:18px}
     .icon-btn,.url-btn,.text-btn,.refresh-btn,.action-btn,.secondary-btn,.close-btn{transition:background .15s ease,color .15s ease}
     /* 카테고리·정렬 칩 줄: 헤더 아래에 붙는 반투명 줄 */
-    .category-row{display:flex;gap:9px;overflow-x:auto;position:sticky;top:var(--header);z-index:12;margin:0 -30px 14px;padding:12px 30px;scrollbar-width:thin;background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-bottom:1px solid rgba(255,255,255,calc(.18 + var(--lg-mag) * .36))}
+    .category-row{position:sticky;top:var(--header);z-index:12;margin:0 -30px 14px}
+    /* 유리 바탕은 형제 레이어로 분리한다: 칩이 자기 블러로 뒤 화면을 비추려면 조상에 backdrop-filter가 없어야 한다 */
+    .category-row::before{content:"";position:absolute;inset:0;background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-bottom:1px solid rgba(255,255,255,calc(.18 + var(--lg-mag) * .36))}
+    .chip-indicator{display:none}
+    .category-scroll{position:relative;display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:12px 30px;scrollbar-width:thin}
     .category-chip{flex:none;height:32px;padding:0 12px;border:0;border-radius:10px;background:var(--soft);color:var(--text);font-size:14px;font-weight:500;white-space:nowrap}
     .category-chip:hover{background:var(--soft-hover)}
     .category-chip.active{background:#0f0f0f;color:#fff}
+    /* 홈: 제목 없이 칩 줄이 상단바 바로 아래에 붙는다. 새로고침 버튼은 칩 줄 오른쪽 끝에 고정 */
+    #homePage{margin-top:-23px}
+    #categoryRow{display:flex;align-items:center}
+    #categoryRow .category-scroll{flex:1;min-width:0}
+    .chip-refresh{position:relative;flex:none;width:36px;height:36px;margin-right:30px;color:var(--muted)}
+    .chip-refresh svg{width:20px;height:20px}
+    .chip-refresh:hover{color:var(--text)}
+    #shortsShelf,#recsSection{margin-top:14px}
+    /* 더보기 메뉴 */
+    .more-menu{position:fixed;z-index:40;width:176px;max-height:min(60vh,420px);overflow-y:auto;padding:6px;border-radius:18px;background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);border:1px solid var(--g-border);box-shadow:var(--g-shadow),var(--g-hl);animation:pop .18s ease}
+    html.dark .more-menu{background:rgba(30,30,38,.8)}
+    .more-item{display:block;width:100%;border:0;border-radius:12px;background:transparent;padding:10px 12px;text-align:left;font-size:14px;transition:background .15s ease}
+    .more-item:hover{background:var(--soft-hover)}
+    .more-item.active{font-weight:700;background:var(--soft)}
 
     /* ===== 7. 영상 카드 ===== */
     .video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:32px 16px}
@@ -312,7 +330,7 @@
     html.dark .search-submit:hover{background:#2e2e2e}
     html.dark .category-chip.active,html.dark .primary-btn{background:#f1f1f1;color:#0f0f0f}
     html.dark .primary-btn:hover{background:#ffffff}
-    html.dark .category-row{border-bottom-color:rgba(255,255,255,calc(.06 + var(--lg-mag) * .14))}
+    html.dark .category-row::before{border-bottom-color:rgba(255,255,255,calc(.06 + var(--lg-mag) * .14))}
     html.dark .thumb,html.dark .short-card-thumb{background:#272727}
     html.dark .avatar{background:#303030;color:#cccccc}
     html.dark .modal-form input,html.dark .api-key-field{background:#121212;border-color:#3a3a3a;color:var(--text)}
@@ -354,7 +372,9 @@
     /* ===== 14. 반응형 ===== */
     @media(max-width:1150px){
       .main{padding-left:22px;padding-right:22px}
-      .category-row{margin-left:-22px;margin-right:-22px;padding-left:22px;padding-right:22px}
+      .category-row{margin-left:-22px;margin-right:-22px}
+      .category-scroll{padding-left:22px;padding-right:22px}
+      .chip-refresh{margin-right:22px}
     }
 
     /* 태블릿·좁은 창: 사이드바가 아이콘 레일로 줄어든다 */
@@ -401,20 +421,34 @@
       html.lg-ready .bottom-nav .bn-item.active,html.lg-ready.dark .bottom-nav .bn-item.active{background:transparent;box-shadow:none}
       .bottom-nav .bn-item.lg-hover-tab{transform:scale(1.12)}
       /* 선택된 탭 뒤에서 미끄러지는 유리 방울 */
-      .bn-indicator{position:absolute;top:6px;bottom:6px;left:0;z-index:1;border-radius:999px;pointer-events:none;box-sizing:border-box;overflow:hidden;background:var(--lg-lens-bg);box-shadow:var(--lg-lens-shadow);transform-origin:center center;will-change:transform,width;transition:transform .38s cubic-bezier(.32,1.28,.44,1),width .32s cubic-bezier(.32,1.18,.44,1)}
-      .bn-indicator::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--lg-angle),var(--lg-edge),transparent 110deg,var(--lg-edge-dim) 200deg,transparent 310deg,var(--lg-edge));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-      .bn-indicator::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(125deg,rgba(255,255,255,.42) 0%,transparent 48%,rgba(255,255,255,.14) 100%);opacity:calc(.55 + var(--lg-mag) * .45)}
+      .bn-indicator,.chip-indicator{position:absolute;top:6px;bottom:6px;left:0;z-index:1;border-radius:999px;pointer-events:none;box-sizing:border-box;overflow:hidden;background:var(--lg-lens-bg);box-shadow:var(--lg-lens-shadow);transform-origin:center center;will-change:transform,width;transition:transform .38s cubic-bezier(.32,1.28,.44,1),width .32s cubic-bezier(.32,1.18,.44,1)}
+      .bn-indicator::before,.chip-indicator::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--lg-angle),var(--lg-edge),transparent 110deg,var(--lg-edge-dim) 200deg,transparent 310deg,var(--lg-edge));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+      .bn-indicator::after,.chip-indicator::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(125deg,rgba(255,255,255,.42) 0%,transparent 48%,rgba(255,255,255,.14) 100%);opacity:calc(.55 + var(--lg-mag) * .45)}
       .bn-indicator.is-dragging{transition:none}
 
       /* 본문 */
       .main,body.sidebar-collapsed .main{margin-left:0;padding:calc(var(--header) + 17px) 14px 100px}
-      .category-row{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;top:calc(var(--header) + 4px)}
+      /* 홈의 칩 줄은 맨 위(상단바 바로 아래)로 올려서 헤더의 일부처럼 보이게 한다 */
+      #homePage.active{display:flex;flex-direction:column;margin-top:-17px}
+      #homePage .category-row{order:-1}
+      .category-row{margin-left:-14px;margin-right:-14px;top:var(--header)}
+      .category-row::before{background:linear-gradient(rgba(255,255,255,.5),rgba(232,232,236,.78));border-bottom:0}
+      html.dark .category-row::before{background:linear-gradient(rgba(30,30,38,.5),rgba(16,16,22,.8))}
+      .category-scroll{padding:8px 0 8px 14px}
+      .chip-refresh{width:34px;height:34px;margin-right:10px}
       /* 칩 줄: 배경 없는 글자 + 선택된 항목에만 유리 알약 (iOS 유튜브) */
-      .category-row{gap:2px}
-      .category-chip{height:38px;padding:0 14px;border-radius:999px;background:transparent;font-size:17px}
+      .category-scroll{gap:0}
+      /* 칩 6개가 한 화면에 다 들어오도록 폭에 맞춰 글자와 여백을 줄인다. 옆으로 밀리지 않는다 */
+      .category-scroll{overflow-x:hidden}
+      .category-chip{height:36px;padding:0 clamp(5px,2.3vw,11px);border-radius:999px;background:transparent;font-size:clamp(13px,3.6vw,16px)}
       .category-chip:hover{background:transparent}
-      .category-chip.active{padding:0 22px;color:var(--text);background:linear-gradient(180deg,rgba(255,238,240,.95),rgba(238,210,215,.8));box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(120,40,50,.1),0 4px 14px rgba(0,0,0,.1)}
-      html.dark .category-chip.active{background:var(--lg-lens-bg);color:var(--text);box-shadow:var(--lg-lens-shadow)}
+      /* 선택된 칩 자체는 투명하게 두고, 뒤에서 미끄러지는 .chip-indicator가 유리 알약을 그린다.
+         붉은 기운은 왼쪽 위 모서리에만 살짝 번진다. 뒤로 지나가는 영상이 블러되어 비친다 */
+      .category-chip.active{color:var(--text);background:transparent}
+      html.dark .category-chip.active{color:var(--text);background:transparent}
+      /* 모양과 움직임은 하단 탭 인디케이터(.bn-indicator)와 같다. 칩에서는 왼쪽 위에 붉은 기운만 아주 살짝 더한다 */
+      .chip-indicator{display:block;top:8px;bottom:auto;height:36px;z-index:0;background:radial-gradient(circle at 14% 16%,rgba(226,60,85,.18),transparent 52%),linear-gradient(180deg,rgba(255,255,255,.88),rgba(244,244,247,.74));-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%)}
+      html.dark .chip-indicator{background:radial-gradient(circle at 14% 16%,rgba(226,60,85,.2),transparent 52%),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.12))}
       .video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}
       .thumb{border-radius:22px}
       .card-info{gap:8px;padding-top:8px}
@@ -534,17 +568,19 @@
 
   <main class="main">
     <section class="page active" id="homePage" aria-label="홈">
-      <section class="content-section" id="recsSection" hidden><div class="section-head"><h2>시청 기록 기반 추천</h2><button class="refresh-btn" id="refreshRecs" type="button">새로고침</button></div><div class="popular-state" id="recsState" hidden></div><div class="video-grid" id="recsGrid"></div></section>
-      <section class="content-section" id="shortsShelf" hidden><div class="section-head"><h2>쇼츠</h2><button class="text-btn" data-page="shorts">모두 보기</button></div><div class="shorts-row" id="shortsRow"></div></section>
-      <div class="page-heading"><h1>인기 동영상</h1><button class="refresh-btn" id="refreshPopular" type="button">새로고침</button></div>
       <div class="category-row" id="categoryRow" aria-label="동영상 카테고리">
+        <div class="category-scroll">
         <button class="category-chip active" data-category="all" type="button" aria-pressed="true">전체</button>
+        <button class="category-chip" data-category="recs" type="button" aria-pressed="false">추천</button>
         <button class="category-chip" data-category="10" type="button" aria-pressed="false">음악</button>
         <button class="category-chip" data-category="20" type="button" aria-pressed="false">게임</button>
         <button class="category-chip" data-category="17" type="button" aria-pressed="false">스포츠</button>
-        <button class="category-chip" data-category="24" type="button" aria-pressed="false">엔터테인먼트</button>
-        <button class="category-chip" data-category="25" type="button" aria-pressed="false">뉴스</button>
+        <button class="category-chip" data-more type="button" aria-pressed="false" aria-haspopup="menu" aria-expanded="false">더보기</button>
+        </div>
+        <button class="icon-btn chip-refresh" id="refreshHome" type="button" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.5"/><path d="M20.5 4v4.5H16"/></svg></button>
       </div>
+      <section class="content-section" id="recsSection" hidden><div class="popular-state" id="recsState" hidden></div><div class="video-grid" id="recsGrid"></div></section>
+      <section class="content-section" id="shortsShelf" hidden><div class="section-head"><h2>쇼츠</h2><button class="text-btn" data-page="shorts">모두 보기</button></div><div class="shorts-row" id="shortsRow"></div></section>
       <div class="popular-state" id="popularState"></div>
       <div class="video-grid" id="popularGrid"></div>
       <section class="content-section" id="recentSection" hidden><div class="section-head"><h2>최근 본 동영상</h2><button class="text-btn" data-page="history">모두 보기</button></div><div class="video-grid" id="recentGrid"></div></section>
@@ -561,8 +597,10 @@
     <section class="page" id="channelPage" aria-label="채널">
       <div class="page-heading"><h1 id="channelHeading">채널</h1><div class="heading-actions"><button class="action-btn sub-btn" id="channelSubButton" type="button" data-sub-toggle data-channel-id="" hidden><svg class="ic-off" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><svg class="ic-on" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span class="sub-label">구독</span></button><a class="text-btn" id="channelExternal" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube에서 열기</a></div></div>
       <div class="category-row" id="channelOrderRow" aria-label="정렬">
+        <div class="category-scroll">
         <button class="category-chip active" data-order="date" type="button" aria-pressed="true">최신순</button>
         <button class="category-chip" data-order="viewCount" type="button" aria-pressed="false">인기순</button>
+        </div>
       </div>
       <p class="search-results-heading" id="channelStatus"></p>
       <div class="video-grid" id="channelGrid"></div>
@@ -609,6 +647,7 @@
   <div class="backdrop" id="urlModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="urlModalTitle"><div class="modal-head"><h2 id="urlModalTitle">동영상 URL 재생</h2><button class="close-btn close-modal" type="button" aria-label="닫기">×</button></div><p class="modal-copy">YouTube 동영상 주소 또는 영상 ID를 입력하면 이 페이지에서 재생합니다.</p><form class="modal-form" id="urlDialogForm"><input id="dialogUrlInput" type="text" placeholder="YouTube 동영상 주소" autocomplete="off" required><button class="primary-btn" type="submit">재생</button></form><p class="form-error" id="urlError" aria-live="polite"></p></section></div>
   <div class="backdrop" id="settingsModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle"><div class="modal-head"><h2 id="settingsModalTitle">YouTube Data API 설정</h2><button class="close-btn close-modal" type="button" aria-label="닫기">×</button></div><p class="api-settings-copy">API 키를 입력하면 홈에서 한국 지역 인기 동영상을 불러오고, 검색과 채널 영상 보기, 시청 기록 기반 추천, 쇼츠, 구독 채널의 새 동영상을 사용할 수 있습니다. 키는 이 브라우저의 저장 공간에만 보관됩니다.<br><br>API 키가 영상 재생 제한을 해제하지는 않습니다. 공개 웹사이트에 배포한다면 Google Cloud Console에서 YouTube Data API만 허용하고 웹사이트 주소 제한을 설정해 주세요.</p><form id="apiKeyForm"><input class="api-key-field" id="apiKeyInput" type="text" placeholder="YouTube Data API 키" autocomplete="off" spellcheck="false"><div class="form-error" id="apiKeyError" aria-live="polite"></div><div class="settings-actions"><button class="secondary-btn" id="removeApiKey" type="button">키 삭제</button><button class="primary-btn" type="submit">저장</button></div></form></section></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="more-menu" id="moreMenu" role="menu" hidden></div>
 
   <script>
   (()=>{
@@ -623,7 +662,7 @@
     const NEED_KEY='<strong>API 키가 필요합니다.</strong>YouTube Data API 키를 설정하면 이 기능을 사용할 수 있습니다.'+settingsBtn('API 키 설정');
     const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
     const known=new Map();
-    const state={page:'home',history:readArray(STORE.history),later:readArray(STORE.later),current:null,player:null,ytReady:null,toastTimer:null,popular:[],searchResults:[],category:'all',searchQuery:'',channelId:'',channelOrder:'date',generic:'history',popularReq:0,searchReq:0,channelReq:0,playerReq:0,lastFocus:null,subs:readSubs(),seenList:readSeen(),tried:new Set(),backfillP:null,recs:[],recNotes:new Map(),recsReq:0,recsDirty:true,shorts:[],shortsDirty:true,shortsReq:0,shelfReq:0,shortIndex:-1,shortObserver:null,subsReq:0,mini:false};
+    const state={page:'home',history:readArray(STORE.history),later:readArray(STORE.later),current:null,player:null,ytReady:null,toastTimer:null,popular:[],shelf:[],searchResults:[],category:'all',searchQuery:'',channelId:'',channelOrder:'date',generic:'history',popularReq:0,searchReq:0,channelReq:0,playerReq:0,lastFocus:null,subs:readSubs(),seenList:readSeen(),tried:new Set(),backfillP:null,recs:[],recNotes:new Map(),recsReq:0,recsDirty:true,shorts:[],shortsDirty:true,shortsReq:0,shelfReq:0,shortIndex:-1,shortObserver:null,subsReq:0,mini:false};
 
     /* ---------- 저장소와 공통 도구 ---------- */
     function readArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value.filter(item=>item&&typeof item==='object'&&validId(item.id)):[]}catch{return []}}
@@ -671,7 +710,9 @@
     function page(name){state.page=name;document.title=TITLE;const map={home:'#homePage',search:'#searchPage',video:'#videoPage',channel:'#channelPage',shorts:'#shortsPage',subs:'#subsPage'};$$('.page').forEach(section=>section.classList.remove('active'));$(map[name]||'#genericPage').classList.add('active');const sub=['video','search','channel'].includes(name);$$('[data-page]').forEach(button=>{if(!button.matches('.nav-item,.bn-item'))return;button.classList.toggle('active',button.dataset.page===name||(sub&&button.dataset.page==='home'))});document.body.classList.toggle('shorts-mode',name==='shorts');const mini=state.mini&&name!=='video',videoPage=$('#videoPage');if(mini&&!videoPage.classList.contains('mini')){videoPage.classList.add('hint');clearTimeout(state.hintTimer);state.hintTimer=setTimeout(()=>videoPage.classList.remove('hint'),2500)}videoPage.classList.toggle('mini',mini);window.scrollTo(0,0)}
     function thumb(video){const fallback=`https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`;const url=video.thumbnail||fallback;return `<div class="thumb"><img src="${esc(url)}" data-fallback="${esc(fallback)}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=''}else{this.style.display='none';this.parentElement.classList.add('thumb-failed')}">${durBadge(video)}</div>`}
     function card(video,removeFrom,note){const v=view(video);const stats=[formatViews(v.views),timeAgo(v.publishedAt)].filter(Boolean).join(' · ');const title=v.title||DEFAULT_TITLE;return `<article class="video-card" data-video-id="${esc(v.id)}" role="link" tabindex="0" aria-label="${esc(title)} 재생">${thumb(v)}${removeFrom?`<button class="remove-btn" type="button" data-remove="${removeFrom}" aria-label="목록에서 삭제" title="삭제">×</button>`:''}<div class="card-info"><div class="card-copy"><h3 class="card-title">${esc(title)}</h3><span class="card-sub channel-link" role="link" tabindex="0" data-channel-id="${esc(v.channelId||'')}" title="채널 영상 보기">${esc(v.channel||'YouTube')}</span>${stats?`<span class="card-stat">${esc(stats)}</span>`:''}${note?`<span class="card-note">${esc(note)}</span>`:''}</div></div></article>`}
-    function renderHome(){const recent=state.history.slice(0,8),later=state.later.slice(0,8);$('#recentSection').hidden=!recent.length;$('#watchLaterSection').hidden=!later.length;$('#recentGrid').innerHTML=recent.map(v=>card(v)).join('');$('#homeWatchLaterGrid').innerHTML=later.map(v=>card(v)).join('');$('#popularGrid').innerHTML=state.popular.map(v=>card(v)).join('');renderRecs();renderShelf()}
+    function renderHome(){const recent=state.history.slice(0,8),later=state.later.slice(0,8);$('#recentGrid').innerHTML=recent.map(v=>card(v)).join('');$('#homeWatchLaterGrid').innerHTML=later.map(v=>card(v)).join('');$('#popularGrid').innerHTML=state.popular.map(v=>card(v)).join('');renderRecs();homeView()}
+    /* 선택한 칩에 맞게 홈의 어느 구역을 보일지 정한다. 추천 칩은 추천 목록만, 나머지는 쇼츠 다음 영상 순서. 최근 본 영상과 보관함은 전체 칩에서만 */
+    function homeView(){const t=state.category,recs=t==='recs',all=t==='all';$('#recsSection').hidden=!recs;$('#popularGrid').hidden=recs;if(recs)$('#popularState').hidden=true;$('#recentSection').hidden=!(all&&state.history.length);$('#watchLaterSection').hidden=!(all&&state.later.length);renderShelf()}
     function renderGeneric(which){state.generic=which;const config=which==='history'?{title:'시청 기록',desc:'이 브라우저에서 재생한 동영상이 표시됩니다.',items:state.history,empty:'아직 시청 기록이 없습니다.'}:{title:'보관함',desc:'나중에 볼 동영상으로 저장한 영상입니다.',items:state.later,empty:'보관함에 저장된 동영상이 없습니다.'};$('#genericHeading').textContent=config.title;$('#genericDescription').textContent=config.desc;$('#clearCurrentPage').hidden=!config.items.length;$('#genericGrid').innerHTML=config.items.map(v=>card(v,which)).join('');const empty=$('#genericEmpty');empty.hidden=config.items.length>0;empty.innerHTML=`<strong>${config.title}</strong>${config.empty}`}
     function renderWatch(){const v=state.current;if(!v)return;const title=v.title||DEFAULT_TITLE;if(state.page==='video')document.title=`${title} - ${TITLE}`;$('#watchTitle').textContent=title;const name=$('#channelName');name.textContent=v.channel||'YouTube';name.dataset.channelId=v.channelId||'';$('#channelMeta').textContent=v.publishedAt?timeAgo(v.publishedAt):'YouTube 동영상';$('#youtubeFallback').href=`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;$('#subButton').dataset.channelId=v.channelId||'';refreshSubButtons();updateLaterButton()}
     function updateLaterButton(){const saved=state.later.some(video=>video.id===state.current?.id);const button=$('#watchLaterButton');button.classList.toggle('selected',saved);button.setAttribute('aria-pressed',String(saved));button.querySelector('span').textContent=saved?'보관함에 저장됨':'나중에 보기'}
@@ -680,7 +721,7 @@
     function removeItem(which,id){if(which==='history')state.history=state.history.filter(v=>v.id!==id);else state.later=state.later.filter(v=>v.id!==id);persist();renderGeneric(which);toast('목록에서 삭제했습니다.')}
 
     /* ---------- 인기 · 검색 · 채널 ---------- */
-    async function loadPopular(fresh=false){const req=++state.popularReq;const box=$('#popularState');state.popular=[];$('#popularGrid').innerHTML='';box.hidden=false;if(!apiKey()){box.innerHTML='<strong>인기 동영상을 불러오려면 API 키가 필요합니다.</strong>YouTube Data API 키를 설정하면 한국 지역의 인기 동영상이 여기에 표시됩니다.'+settingsBtn('API 키 설정');return}box.textContent='인기 동영상을 불러오는 중입니다.';try{const params={part:'snippet,statistics,contentDetails',chart:'mostPopular',regionCode:'KR',maxResults:'24'};if(state.category!=='all')params.videoCategoryId=state.category;const data=await apiRequest('videos',params,fresh);if(req!==state.popularReq)return;state.popular=mapList(data.items);box.hidden=state.popular.length>0;box.textContent=state.popular.length?'':'표시할 인기 동영상이 없습니다.';renderHome()}catch(error){if(req!==state.popularReq)return;box.hidden=false;box.innerHTML=errHtml('인기 동영상을 불러오지 못했습니다.',error)}}
+    async function loadPopular(fresh=false){if(state.category==='recs'){state.popularReq++;return}const req=++state.popularReq;const box=$('#popularState');state.popular=[];$('#popularGrid').innerHTML='';box.hidden=false;if(!apiKey()){box.innerHTML='<strong>인기 동영상을 불러오려면 API 키가 필요합니다.</strong>YouTube Data API 키를 설정하면 한국 지역의 인기 동영상이 여기에 표시됩니다.'+settingsBtn('API 키 설정');return}box.textContent='인기 동영상을 불러오는 중입니다.';try{const params={part:'snippet,statistics,contentDetails',chart:'mostPopular',regionCode:'KR',maxResults:'24'};if(state.category!=='all')params.videoCategoryId=state.category;const data=await apiRequest('videos',params,fresh);if(req!==state.popularReq)return;state.popular=mapList(data.items).filter(notShort);box.hidden=state.popular.length>0;box.textContent=state.popular.length?'':'표시할 인기 동영상이 없습니다.';renderHome()}catch(error){if(req!==state.popularReq)return;box.hidden=false;box.innerHTML=errHtml('인기 동영상을 불러오지 못했습니다.',error)}}
 
     async function searchVideos(query){const req=++state.searchReq;state.searchQuery=query;state.searchResults=[];page('search');$('#searchInput').value=query;$('#searchHeading').textContent=`“${query}” 검색 결과`;$('#searchGrid').innerHTML='';const empty=$('#searchEmpty'),status=$('#searchStatus');empty.hidden=true;if(!apiKey()){status.textContent='검색 기능을 사용하려면 YouTube Data API 키를 설정해야 합니다.';empty.hidden=false;empty.innerHTML=NEED_KEY;return}status.textContent='검색 결과를 불러오는 중입니다.';try{const data=await apiRequest('search',{part:'snippet',type:'video',maxResults:'24',q:query,regionCode:'KR',safeSearch:'strict'});if(req!==state.searchReq)return;const list=await withStats(mapList(data.items,true));if(req!==state.searchReq)return;state.searchResults=list;$('#searchGrid').innerHTML=list.map(v=>card(v)).join('');status.textContent=`검색 결과 ${list.length}개`;empty.hidden=list.length>0;if(!list.length)empty.innerHTML='<strong>검색 결과가 없습니다.</strong>다른 검색어로 다시 시도해 주세요.'}catch(error){if(req!==state.searchReq)return;status.textContent='검색에 실패했습니다.';empty.hidden=false;empty.innerHTML=errHtml('검색 결과를 불러오지 못했습니다.',error)}}
 
@@ -736,9 +777,9 @@
     function renderRecs(){$('#recsGrid').innerHTML=state.recs.map(v=>card(v,null,state.recNotes.get(v.id))).join('')}
     async function loadRecs(fresh=false){
       const req=++state.recsReq;state.recsDirty=false;
-      const section=$('#recsSection'),box=$('#recsState');
-      if(!apiKey()){state.recs=[];renderRecs();section.hidden=true;return}
-      section.hidden=false;
+      const box=$('#recsState');
+      if(!apiKey()){state.recs=[];renderRecs();box.hidden=false;box.innerHTML='<strong>추천을 보려면 API 키가 필요합니다.</strong>YouTube Data API 키를 설정하면 시청 기록을 바탕으로 한 추천이 여기에 표시됩니다.'+settingsBtn('API 키 설정');return}
+      
       if(!state.history.length){state.recs=[];renderRecs();box.hidden=false;box.textContent='영상을 몇 개 시청하면 시청 기록을 바탕으로 추천 동영상이 여기에 표시됩니다.';return}
       if(!state.recs.length){box.hidden=false;box.textContent='시청 기록을 바탕으로 추천 동영상을 찾는 중입니다.'}
       try{
@@ -784,8 +825,10 @@
     }
     function markSeen(id){if(state.seenList.includes(id))return;state.seenList.push(id);if(state.seenList.length>400)state.seenList.shift();writeArray(STORE.seen,state.seenList)}
     function shortCard(video){const v=view(video);const title=v.title||DEFAULT_TITLE;const url=v.thumbnail||`https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;return `<article class="short-card" data-short-id="${esc(v.id)}" role="link" tabindex="0" aria-label="${esc(title)} 쇼츠 재생"><div class="short-card-thumb"><img src="${esc(url)}" alt="" loading="lazy" decoding="async">${durBadge(v)}</div><h3 class="card-title">${esc(title)}</h3><span class="card-stat">${esc(formatViews(v.views))}</span></article>`}
-    function renderShelf(){const list=apiKey()?state.shorts.slice(0,12):[];$('#shortsShelf').hidden=!list.length;$('#shortsRow').innerHTML=list.map(shortCard).join('')}
-    async function loadShortsShelf(){if(!apiKey())return;await backfillHistory();const {ch}=profile();if(!state.subs.length&&!ch.size)return;const req=++state.shelfReq;try{const list=await collectShorts(false,false);if(req!==state.shelfReq)return;state.shorts=list;state.shortsDirty=false;renderShelf()}catch{}}
+    function renderShelf(){const list=apiKey()&&state.category!=='recs'?state.shelf.slice(0,12):[];$('#shortsShelf').hidden=!list.length;$('#shortsRow').innerHTML=list.map(shortCard).join('')}
+    async function loadShortsShelf(fresh=false){const req=++state.shelfReq;if(!apiKey()){state.shelf=[];renderShelf();return}await backfillHistory();if(req!==state.shelfReq)return;const {ch}=profile();if(!state.subs.length&&!ch.size){state.shelf=[];renderShelf();return}try{const list=await collectShorts(fresh,false);if(req!==state.shelfReq||state.category!=='all')return;state.shelf=list;state.shorts=list;state.shortsDirty=false;renderShelf()}catch{}}
+    /* 카테고리 칩의 쇼츠: 최근 30일 안에 올라온 3분 이하 영상 중 조회수 순 (search 1회 = 100유닛, 5분 캐시) */
+    async function loadCategoryShorts(cat,fresh=false){const req=++state.shelfReq;state.shelf=[];renderShelf();if(!apiKey())return;try{const after=new Date(Math.floor(Date.now()/864e5)*864e5-30*864e5).toISOString();const data=await apiRequest('search',{part:'snippet',type:'video',videoDuration:'short',videoCategoryId:cat,q:'쇼츠',regionCode:'KR',order:'viewCount',publishedAfter:after,maxResults:'30',safeSearch:'strict'},fresh);if(req!==state.shelfReq||state.category!==cat)return;let list=await withStats(mapList(data.items,true));if(req!==state.shelfReq||state.category!==cat)return;list=list.filter(v=>v.durationSec>0&&v.durationSec<=SHORT_MAX);state.shelf=list.slice(0,12);renderShelf()}catch{}}
     function shortItem(video,i){const v=view(video);const title=v.title||DEFAULT_TITLE;const cid=v.channelId||'';const url=v.thumbnail||`https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
       return `<article class="short-item" data-index="${i}" data-video-id="${esc(v.id)}"><div class="short-frame"><img class="short-thumb" src="${esc(url)}" alt="" loading="lazy"><div class="short-player"></div><div class="short-shade"></div><div class="short-pause" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.7v10.6L18 12 9 6.7Z"/></svg></div><div class="short-tap" role="button" tabindex="0" aria-label="재생 또는 일시정지"></div><div class="short-info"><span class="short-channel channel-link" role="link" tabindex="0" data-channel-id="${esc(cid)}">${esc(v.channel||'YouTube')}</span><p class="short-title">${esc(title)}</p></div></div><div class="short-actions">${cid?subButton(cid):''}<button class="short-act" type="button" data-short-save="${esc(v.id)}"><span class="short-act-circle"><svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4V4Z"/></svg></span><span>보관</span></button><a class="short-act" href="https://www.youtube.com/shorts/${encodeURIComponent(v.id)}" target="_blank" rel="noopener noreferrer"><span class="short-act-circle"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span><span>YouTube</span></a></div></article>`}
     function ytCommand(frame,func,args=[]){try{frame.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*')}catch{}}
@@ -862,7 +905,7 @@
       case 'subs':loadSubs();break;
       case 'library':page('watch-later');renderGeneric('watch-later');break;
       case 'history':page('history');renderGeneric('history');break;
-      default:page('home');renderHome();if(state.recsDirty)loadRecs();if(state.shortsDirty||!state.shorts.length)loadShortsShelf()}}
+      default:page('home');renderHome();homeEnter()}}
 
     /* ---------- 모달 ---------- */
     function showModal(id){state.lastFocus=document.activeElement;$(id).hidden=false;const input=$(id).querySelector('input');if(input)setTimeout(()=>input.focus(),20)}
@@ -873,18 +916,19 @@
 
     /* ---------- 이벤트 ---------- */
     document.addEventListener('click',event=>{const t=event.target;
+      if(!t.closest('#moreMenu,[data-more]'))closeMoreMenu();
       if(t.closest('[data-open-settings]')){openSettings();return}
       const remove=t.closest('[data-remove]');if(remove){removeItem(remove.dataset.remove,remove.closest('[data-video-id]').dataset.videoId);return}
       const subBtn=t.closest('[data-sub-toggle]');if(subBtn){toggleSub(subBtn.dataset.channelId);return}
       const saveBtn=t.closest('[data-short-save]');if(saveBtn){toggleLaterById(saveBtn.dataset.shortSave);return}
       const tap=t.closest('.short-tap');if(tap){toggleShortPlay(tap.closest('.short-item'));return}
       const chip=t.closest('.sub-chip');if(chip){go('#/channel/'+encodeURIComponent(chip.dataset.channelId));return}
-      const shortCardEl=t.closest('.short-card');if(shortCardEl){go('#/shorts/'+shortCardEl.dataset.shortId);return}
+      const shortCardEl=t.closest('.short-card');if(shortCardEl){if(state.shelf.some(v=>v.id===shortCardEl.dataset.shortId)){state.shorts=[...state.shelf];state.shortsDirty=false}go('#/shorts/'+shortCardEl.dataset.shortId);return}
       const link=t.closest('.channel-link');if(link){openChannel(link.closest('[data-video-id]')?.dataset.videoId||state.current?.id,link.dataset.channelId);return}
-      const nav=t.closest('.nav-item[data-page],.bn-item[data-page],.text-btn[data-page]');if(nav){go(ROUTES[nav.dataset.page]);return}
+      const nav=t.closest('.nav-item[data-page],.bn-item[data-page],.text-btn[data-page]');if(nav){if(nav.matches('.text-btn')&&nav.dataset.page==='shorts'&&state.shelf.length){state.shorts=[...state.shelf];state.shortsDirty=false}go(ROUTES[nav.dataset.page]);return}
       const cardEl=t.closest('.video-card');if(cardEl)go('#/watch/'+cardEl.dataset.videoId)});
     document.addEventListener('keydown',event=>{const t=event.target;
-      if(event.key==='Escape')closeModals();
+      if(event.key==='Escape'){closeModals();closeMoreMenu()}
       if(state.page==='shorts'&&!$$('.backdrop').some(m=>!m.hidden)&&!['INPUT','TEXTAREA'].includes(t.tagName)&&!event.altKey&&!event.ctrlKey&&!event.metaKey){if(event.key==='ArrowDown'||event.key==='j'){event.preventDefault();shortStep(1)}else if(event.key==='ArrowUp'||event.key==='k'){event.preventDefault();shortStep(-1)}}
       if(event.key==='Tab')trapFocus(event);
       if(event.key==='/'&&!['INPUT','TEXTAREA'].includes(t.tagName)){event.preventDefault();$('#searchInput').focus()}
@@ -896,10 +940,22 @@
     $('#openUrlDialog').addEventListener('click',()=>{$('#urlError').textContent='';$('#dialogUrlInput').value='';showModal('#urlModal')});
     $('#urlDialogForm').addEventListener('submit',event=>{event.preventDefault();startUrl($('#dialogUrlInput').value,$('#urlError'))});
     $('#settingsButton').addEventListener('click',openSettings);
-    $('#apiKeyForm').addEventListener('submit',event=>{event.preventDefault();const value=$('#apiKeyInput').value.trim();if(!value){$('#apiKeyError').textContent='API 키를 입력해 주세요.';return}try{localStorage.setItem(STORE.apiKey,value)}catch{$('#apiKeyError').textContent='브라우저에 API 키를 저장하지 못했습니다.';return}closeModals();toast('API 키를 저장했습니다.');loadPopular(true);state.recsDirty=true;state.shortsDirty=true;state.shorts=[];refreshSubInfo();if(state.page==='home'){loadRecs(true);loadShortsShelf()}else if(['search','channel','shorts','subs'].includes(state.page))route()});
-    $('#removeApiKey').addEventListener('click',()=>{try{localStorage.removeItem(STORE.apiKey)}catch{}$('#apiKeyInput').value='';closeModals();loadPopular();state.shorts=[];loadRecs();renderShelf();toast('API 키를 삭제했습니다.')});
-    $('#refreshPopular').addEventListener('click',()=>loadPopular(true));
-    $('#categoryRow').addEventListener('click',event=>{const button=event.target.closest('[data-category]');if(!button)return;state.category=button.dataset.category;$$('#categoryRow .category-chip').forEach(chip=>{chip.classList.toggle('active',chip===button);chip.setAttribute('aria-pressed',String(chip===button))});loadPopular()});
+    $('#apiKeyForm').addEventListener('submit',event=>{event.preventDefault();const value=$('#apiKeyInput').value.trim();if(!value){$('#apiKeyError').textContent='API 키를 입력해 주세요.';return}try{localStorage.setItem(STORE.apiKey,value)}catch{$('#apiKeyError').textContent='브라우저에 API 키를 저장하지 못했습니다.';return}closeModals();toast('API 키를 저장했습니다.');state.recsDirty=true;state.shortsDirty=true;state.shorts=[];state.shelf=[];refreshSubInfo();if(state.page==='home')loadHome(true);else{loadPopular(true);if(['search','channel','shorts','subs'].includes(state.page))route()}});
+    $('#removeApiKey').addEventListener('click',()=>{try{localStorage.removeItem(STORE.apiKey)}catch{}$('#apiKeyInput').value='';closeModals();state.shorts=[];state.shelf=[];state.recs=[];loadHome();toast('API 키를 삭제했습니다.')});
+    
+    /* 홈 칩: 전체 / 추천 / 음악 / 게임 / 스포츠 / 더보기(나머지 카테고리 메뉴). 칩이 늘어나 화면을 넘지 않도록 보이는 칩은 6개로 고정 */
+    const MORE_CATS=[['24','엔터','엔터테인먼트'],['25','뉴스','뉴스'],['1','영화','영화/애니메이션'],['2','자동차','자동차'],['15','동물','반려동물'],['19','여행','여행'],['23','코미디','코미디'],['22','블로그','인물/블로그'],['26','스타일','노하우/스타일'],['27','교육','교육'],['28','과학','과학기술']];
+    $('#moreMenu').innerHTML=MORE_CATS.map(c=>`<button class="more-item" type="button" role="menuitem" data-more-cat="${c[0]}">${c[2]}</button>`).join('');
+    function loadHome(fresh=false){const t=state.category;homeView();if(t==='recs')loadRecs(fresh);else{loadPopular(fresh);if(t==='all')loadShortsShelf(fresh);else loadCategoryShorts(t,fresh)}}
+    function homeEnter(){const t=state.category;if(t==='recs'){if(state.recsDirty||!state.recs.length)loadRecs()}else if(t==='all'){if(state.shortsDirty||!state.shelf.length)loadShortsShelf()}}
+    function setHomeTab(tab){state.category=tab;state.shelf=(tab==='all'&&state.shorts.length&&!state.shortsDirty)?state.shorts:[];const more=MORE_CATS.find(c=>c[0]===tab);$$('#categoryRow .category-chip').forEach(chip=>{let on;if(chip.hasAttribute('data-more')){on=!!more;if(on){chip.classList.remove('active');chip.textContent=more[1]}else chip.textContent='더보기'}else on=chip.dataset.category===tab;chip.classList.toggle('active',on);chip.setAttribute('aria-pressed',String(on))});loadHome()}
+    function closeMoreMenu(){const m=$('#moreMenu');if(!m||m.hidden)return;m.hidden=true;const b=$('#categoryRow [data-more]');if(b)b.setAttribute('aria-expanded','false')}
+    function openMoreMenu(){const b=$('#categoryRow [data-more]'),m=$('#moreMenu');m.querySelectorAll('.more-item').forEach(i=>i.classList.toggle('active',i.dataset.moreCat===state.category));m.hidden=false;const r=b.getBoundingClientRect(),w=m.offsetWidth;m.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';m.style.top=(r.bottom+6)+'px';b.setAttribute('aria-expanded','true')}
+    $('#categoryRow').addEventListener('click',event=>{if(event.target.closest('[data-more]')){$('#moreMenu').hidden?openMoreMenu():closeMoreMenu();return}const button=event.target.closest('[data-category]');if(!button)return;closeMoreMenu();setHomeTab(button.dataset.category)});
+    $('#moreMenu').addEventListener('click',event=>{const item=event.target.closest('[data-more-cat]');if(!item)return;closeMoreMenu();setHomeTab(item.dataset.moreCat)});
+    $('#refreshHome').addEventListener('click',()=>loadHome(true));
+    window.addEventListener('scroll',closeMoreMenu,{passive:true});
+    window.addEventListener('resize',closeMoreMenu);
     $('#channelOrderRow').addEventListener('click',event=>{const button=event.target.closest('[data-order]');if(!button||!state.channelId)return;state.channelOrder=button.dataset.order;loadChannel(state.channelId)});
     $$('.close-modal').forEach(button=>button.addEventListener('click',closeModals));
     $$('.backdrop').forEach(backdrop=>backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeModals()}));
@@ -916,7 +972,7 @@
     $('#miniExpand').addEventListener('click',()=>{if(state.current)go('#/watch/'+state.current.id)});
     $('#miniClose').addEventListener('click',()=>stopPlayer());
 
-    $('#refreshRecs').addEventListener('click',()=>loadRecs(true));
+    
     $('#refreshSubs').addEventListener('click',()=>loadSubs(true));
     $('#shortsPrev').addEventListener('click',()=>shortStep(-1));
     $('#shortsNext').addEventListener('click',()=>shortStep(1));
@@ -1291,6 +1347,35 @@
       },{passive:true});
     }
   })();
+
+    /* 칩 줄: 선택된 칩 뒤의 유리 알약이 옆 칩으로 미끄러져 이동 (휴대폰 폭에서만 보임) */
+    (function(){
+      document.querySelectorAll('.category-scroll').forEach(scroll=>{
+        const ind=document.createElement('span');
+        ind.className='chip-indicator';
+        ind.setAttribute('aria-hidden','true');
+        scroll.insertBefore(ind,scroll.firstChild);
+        let settle=0;
+        function place(animate){
+          const active=scroll.querySelector('.category-chip.active');
+          if(!active||!active.offsetWidth){ind.style.opacity='0';return}
+          const x=active.offsetLeft,prev=parseFloat(ind.dataset.x||String(x));
+          const stretch=animate&&Math.abs(x-prev)>10&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+          if(!animate)ind.style.transition='none';
+          ind.style.width=active.offsetWidth+'px';
+          ind.style.transform='translate3d('+x+'px,0,0)'+(stretch?' scaleX(1.16) scaleY(.92)':'');
+          ind.dataset.x=String(x);
+          ind.style.opacity='';
+          clearTimeout(settle);
+          if(!animate){void ind.offsetWidth;ind.style.transition=''}
+          else if(stretch)settle=setTimeout(()=>{ind.style.transform='translate3d('+x+'px,0,0) scale(1)'},170);
+        }
+        place(false);
+        new MutationObserver(()=>place(true)).observe(scroll,{subtree:true,attributes:true,attributeFilter:['class']});
+        if(window.ResizeObserver)new ResizeObserver(()=>place(false)).observe(scroll);
+        if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>place(false));
+      });
+    })();
   </script>
 </body>
 </html>
